@@ -1,0 +1,28 @@
+package users
+
+import (
+	"music-catalogue/internal/models/users"
+
+	"github.com/gin-gonic/gin"
+)
+
+type service interface {
+	SignUp(request users.SignUpRequest) error
+}
+
+type Handler struct {
+	engine      *gin.Engine
+	userService service
+}
+
+func NewHandler(engine *gin.Engine, userService service) *Handler {
+	return &Handler{
+		engine,
+		userService,
+	}
+}
+
+func (h *Handler) RegisterRoutes() {
+	route := h.engine.Group("/users")
+	route.POST("/register", h.SignUp)
+}
