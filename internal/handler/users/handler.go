@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+//go:generate mockgen -source=handler.go -destination=handler-mock-test.go -package=users
 type service interface {
 	SignUp(request users.SignUpRequest) error
 }
