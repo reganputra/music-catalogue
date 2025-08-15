@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:latest
+    container_name: music_catalogue
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: music_catalogue
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
