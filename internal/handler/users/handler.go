@@ -9,6 +9,7 @@ import (
 //go:generate mockgen -source=handler.go -destination=handler-mock-test.go -package=users
 type service interface {
 	SignUp(request users.SignUpRequest) error
+	Login(req users.LoginRequest) (string, error)
 }
 
 type Handler struct {
@@ -26,4 +27,5 @@ func NewHandler(engine *gin.Engine, userService service) *Handler {
 func (h *Handler) RegisterRoutes() {
 	route := h.engine.Group("/users")
 	route.POST("/register", h.SignUp)
+	route.POST("/login", h.Login)
 }
