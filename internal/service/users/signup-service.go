@@ -1,19 +1,19 @@
 package users
 
 import (
-	"database/sql"
 	"errors"
 	"music-catalogue/internal/models/users"
 
 	"github.com/rs/zerolog/log"
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 func (s *Service) SignUp(request users.SignUpRequest) error {
 	// Check if a user exists
 	existingUser, err := s.userRepo.GetUser(request.Email, request.Username, 0)
-	if err != nil && err != sql.ErrNoRows {
-		// Only return error if it's NOT sql.ErrNoRows
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+
 		log.Error().Err(err).Msg("Error getting user")
 		return err
 	}

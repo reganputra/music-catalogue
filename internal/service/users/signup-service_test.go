@@ -1,12 +1,12 @@
 package users
 
 import (
-	"database/sql"
 	"music-catalogue/internal/configs"
 	"music-catalogue/internal/models/users"
 	"testing"
 
 	"go.uber.org/mock/gomock"
+	"gorm.io/gorm"
 )
 
 func TestService_SignUp(t *testing.T) {
@@ -37,7 +37,7 @@ func TestService_SignUp(t *testing.T) {
 			wantErr: false,
 			mockFn: func(a args) {
 				mockRepo.EXPECT().GetUser(a.request.Email, a.request.Username, uint(0)).
-					Return(nil, sql.ErrNoRows)
+					Return(nil, gorm.ErrRecordNotFound)
 				mockRepo.EXPECT().CreateUser(gomock.Any()).Return(nil)
 			},
 		},

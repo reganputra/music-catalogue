@@ -17,6 +17,7 @@ func (h *Handler) SignUp(c *gin.Context) {
 	err := h.userService.SignUp(user)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "User created successfully"})
 }
