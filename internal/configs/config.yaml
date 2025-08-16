@@ -1,5 +1,6 @@
 service:
   port: ":8080"
+  secretJWT: "YjllZTQ4ODUtNWRlYS00N2MwLTgwMWUtYzUzYjE2OWFlMGQ2"
 
 database:
   dataSourceName: "postgres://admin:root@localhost:5432/music_catalogue?sslmode=disable"
