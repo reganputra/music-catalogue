@@ -35,7 +35,7 @@ func (o *Outbound) generateToken() error {
 
 	encodedData := formData.Encode()
 
-	reqUrl, err := http.NewRequest("POST", "https://accounts.spotify.com/api/token", strings.NewReader(encodedData))
+	reqUrl, err := http.NewRequest(http.MethodPost, "https://accounts.spotify.com/api/token", strings.NewReader(encodedData))
 	if err != nil {
 		log.Error().Err(err).Msg("Error creating token request")
 		return err
