@@ -16,10 +16,10 @@ A comprehensive music catalogue API that integrates with Spotify's external API 
 - **User Authentication**
   - Sign Up
   - Login with JWT token generation
+  - Music search via Spotify API
 
 ### 🚧 Planned Features
 - **Spotify Integration**
-  - Music search via Spotify API
   - Get music recommendations
   - Like/Dislike functionality for tracks
   - User preference tracking
