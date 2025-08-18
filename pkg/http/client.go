@@ -2,6 +2,7 @@ package http
 
 import "net/http"
 
+//go:generate mockgen -source=client.go -destination=client-mock-test.go -package=http
 type HttpClient interface {
 	Do(req *http.Request) (*http.Response, error)
 }
