@@ -2,6 +2,7 @@ package tracks
 
 import (
 	"context"
+	"music-catalogue/internal/middleware"
 	models "music-catalogue/internal/models/spotify"
 
 	"github.com/gin-gonic/gin"
@@ -26,5 +27,6 @@ func NewHandler(engine *gin.Engine, service Service) *Handler {
 
 func (h *Handler) SpotifyRoutes() {
 	route := h.engine.Group("/tracks")
+	route.Use(middleware.AuthMiddleware())
 	route.GET("/search", h.Search)
 }

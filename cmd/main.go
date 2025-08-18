@@ -12,6 +12,7 @@ import (
 	userServices "music-catalogue/internal/service/users"
 	"music-catalogue/pkg/http"
 	"music-catalogue/pkg/internalsql"
+	nethttp "net/http"
 
 	"github.com/gin-gonic/gin"
 )
@@ -50,7 +51,7 @@ func main() {
 
 	// Initialize repository
 	userRepository := userRepos.NewRepository(db)
-	httpClient := http.NewClient(&http.Client{})
+	httpClient := http.NewClient(&nethttp.Client{})
 	spotifyBoundRepository := spotifyRepo.NewOutbound(cfg, httpClient)
 	// Initialize service
 	userSvc := userServices.NewService(cfg, userRepository)
