@@ -3,10 +3,14 @@ package main
 import (
 	"log"
 	"music-catalogue/internal/configs"
+	tracksHandler "music-catalogue/internal/handler/tracks"
 	userHandlers "music-catalogue/internal/handler/users"
 	"music-catalogue/internal/models/users"
+	spotifyRepo "music-catalogue/internal/repository/spotify"
 	userRepos "music-catalogue/internal/repository/users"
+	tracksService "music-catalogue/internal/service/tracks"
 	userServices "music-catalogue/internal/service/users"
+	"music-catalogue/pkg/http"
 	"music-catalogue/pkg/internalsql"
 
 	"github.com/gin-gonic/gin"
@@ -46,12 +50,17 @@ func main() {
 
 	// Initialize repository
 	userRepository := userRepos.NewRepository(db)
+	httpClient := http.NewClient(&http.Client{})
+	spotifyBoundRepository := spotifyRepo.NewOutbound(cfg, httpClient)
 	// Initialize service
 	userSvc := userServices.NewService(cfg, userRepository)
+	tracksSvc := tracksService.NewService(spotifyBoundRepository)
 	// Initialize handler
 	userHandler := userHandlers.NewHandler(r, userSvc)
+	tracksHand := tracksHandler.NewHandler(r, tracksSvc)
 
 	userHandler.RegisterRoutes()
+	tracksHand.SpotifyRoutes()
 
 	r.Run(cfg.Service.Port)
 }
