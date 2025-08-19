@@ -1,4 +1,4 @@
-package tracks
+package track
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-//go:generate mockgen -source=handler.go -destination=handler-mock-test.go -package=tracks
+//go:generate mockgen -source=handler.go -destination=handler-mock-test.go -package=track
 type Service interface {
 	Search(ctx context.Context, query string, pageSize, pageIndex int, userId uint) (*models.SearchResponse, error)
 	UpsertTrackActivity(ctx context.Context, userId uint, request tracks_activities.TracksActivityRequest) error

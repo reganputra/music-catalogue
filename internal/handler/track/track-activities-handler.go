@@ -1,4 +1,4 @@
-package tracks
+package track
 
 import (
 	tracks_activities "music-catalogue/internal/models/tracks-activities"

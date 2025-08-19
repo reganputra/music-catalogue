@@ -3,11 +3,12 @@ package main
 import (
 	"log"
 	"music-catalogue/internal/configs"
-	tracksHandler "music-catalogue/internal/handler/tracks"
+	tracksHandler "music-catalogue/internal/handler/track"
 	userHandlers "music-catalogue/internal/handler/users"
-	tracks_activities "music-catalogue/internal/models/tracks-activities"
+	tracksactivities "music-catalogue/internal/models/tracks-activities"
 	"music-catalogue/internal/models/users"
 	spotifyRepo "music-catalogue/internal/repository/spotify"
+	tracksActivitiesRepo "music-catalogue/internal/repository/tracks-activities"
 	userRepos "music-catalogue/internal/repository/users"
 	tracksService "music-catalogue/internal/service/tracks"
 	userServices "music-catalogue/internal/service/users"
@@ -43,7 +44,7 @@ func main() {
 		log.Fatalf("Error connecting to database: %v", err)
 	}
 	err = db.AutoMigrate(&users.User{})
-	err = db.AutoMigrate(&tracks_activities.TracksActivity{})
+	err = db.AutoMigrate(&tracksactivities.TracksActivity{})
 	if err != nil {
 		log.Fatalf("Error migrating database: %v", err)
 		return
@@ -55,9 +56,10 @@ func main() {
 	userRepository := userRepos.NewRepository(db)
 	httpClient := http.NewClient(&nethttp.Client{})
 	spotifyBoundRepository := spotifyRepo.NewOutbound(cfg, httpClient)
+	tracksActivitiesRepository := tracksActivitiesRepo.NewRepository(db)
 	// Initialize service
 	userSvc := userServices.NewService(cfg, userRepository)
-	tracksSvc := tracksService.NewService(spotifyBoundRepository)
+	tracksSvc := tracksService.NewService(spotifyBoundRepository, tracksActivitiesRepository)
 	// Initialize handler
 	userHandler := userHandlers.NewHandler(r, userSvc)
 	tracksHand := tracksHandler.NewHandler(r, tracksSvc)
