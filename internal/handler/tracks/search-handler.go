@@ -23,7 +23,8 @@ func (h *Handler) Search(c *gin.Context) {
 		pageIndex = 1
 	}
 
-	resp, err := h.service.Search(ctx, query, pageSize, pageIndex)
+	userId := c.GetUint("userId")
+	resp, err := h.service.Search(ctx, query, pageSize, pageIndex, userId)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

@@ -4,13 +4,15 @@ import (
 	"context"
 	"music-catalogue/internal/middleware"
 	models "music-catalogue/internal/models/spotify"
+	tracks_activities "music-catalogue/internal/models/tracks-activities"
 
 	"github.com/gin-gonic/gin"
 )
 
 //go:generate mockgen -source=handler.go -destination=handler-mock-test.go -package=tracks
 type Service interface {
-	Search(ctx context.Context, query string, pageSize, pageIndex int) (*models.SearchResponse, error)
+	Search(ctx context.Context, query string, pageSize, pageIndex int, userId uint) (*models.SearchResponse, error)
+	UpsertTrackActivity(ctx context.Context, userId uint, request tracks_activities.TracksActivityRequest) error
 }
 
 type Handler struct {
@@ -29,4 +31,5 @@ func (h *Handler) SpotifyRoutes() {
 	route := h.engine.Group("/tracks")
 	route.Use(middleware.AuthMiddleware())
 	route.GET("/search", h.Search)
+	route.POST("/track-activities", h.UpsertTrackActivity)
 }

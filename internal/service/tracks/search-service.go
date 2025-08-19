@@ -3,12 +3,13 @@ package tracks
 import (
 	"context"
 	models "music-catalogue/internal/models/spotify"
+	tracks_activities "music-catalogue/internal/models/tracks-activities"
 	"music-catalogue/internal/repository/spotify"
 
 	"github.com/rs/zerolog/log"
 )
 
-func (s *Service) Search(ctx context.Context, query string, pageSize, pageIndex int) (*models.SearchResponse, error) {
+func (s *Service) Search(ctx context.Context, query string, pageSize, pageIndex int, userId uint) (*models.SearchResponse, error) {
 	limit := pageSize
 	offset := (pageIndex - 1) * pageSize
 	tracks, err := s.spotifyOutbound.Search(ctx, query, limit, offset)
@@ -17,10 +18,19 @@ func (s *Service) Search(ctx context.Context, query string, pageSize, pageIndex 
 		return nil, err
 	}
 
-	return modelToResponse(tracks), nil
+	tracksIds := make([]string, len(tracks.Tracks.Items))
+	for i, item := range tracks.Tracks.Items {
+		tracksIds[i] = item.Id
+	}
+	trackActivities, err := s.trackActivitiesRepo.GetBulkSpotify(ctx, userId, tracksIds)
+	if err != nil {
+		log.Error().Err(err).Msg("Error getting track activities")
+		return nil, err
+	}
+	return modelToResponse(tracks, trackActivities), nil
 }
 
-func modelToResponse(data *spotify.SpotifySearchResponse) *models.SearchResponse {
+func modelToResponse(data *spotify.SpotifySearchResponse, mapTrackActivities map[string]tracks_activities.TracksActivity) *models.SearchResponse {
 	if data == nil {
 		return nil
 	}
@@ -47,6 +57,7 @@ func modelToResponse(data *spotify.SpotifySearchResponse) *models.SearchResponse
 			Explicit:         item.Explicit,
 			Id:               item.Id,
 			Name:             item.Name,
+			IsLiked:          mapTrackActivities[item.Id].IsLiked,
 		})
 	}
 
