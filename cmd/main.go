@@ -5,6 +5,7 @@ import (
 	"music-catalogue/internal/configs"
 	tracksHandler "music-catalogue/internal/handler/tracks"
 	userHandlers "music-catalogue/internal/handler/users"
+	tracks_activities "music-catalogue/internal/models/tracks-activities"
 	"music-catalogue/internal/models/users"
 	spotifyRepo "music-catalogue/internal/repository/spotify"
 	userRepos "music-catalogue/internal/repository/users"
@@ -42,6 +43,7 @@ func main() {
 		log.Fatalf("Error connecting to database: %v", err)
 	}
 	err = db.AutoMigrate(&users.User{})
+	err = db.AutoMigrate(&tracks_activities.TracksActivity{})
 	if err != nil {
 		log.Fatalf("Error migrating database: %v", err)
 		return
