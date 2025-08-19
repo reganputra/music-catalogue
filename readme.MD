@@ -13,15 +13,18 @@ A comprehensive music catalogue API that integrates with Spotify's external API 
 ## Features
 
 ### ✅ Implemented
+
 - **User Authentication**
   - Sign Up
   - Login with JWT token generation
+- **Spotify Integration**
   - Music search via Spotify API
+  - Like/Dislike functionality for tracks
 
 ### 🚧 Planned Features
+
 - **Spotify Integration**
   - Get music recommendations
-  - Like/Dislike functionality for tracks
   - User preference tracking
 
 ## API Endpoints
@@ -29,11 +32,13 @@ A comprehensive music catalogue API that integrates with Spotify's external API 
 ### Authentication
 
 #### Sign Up
+
 Creates a new user account.
 
 **Endpoint:** `POST /users/register`
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -43,16 +48,19 @@ Creates a new user account.
 ```
 
 **Response:**
+
 - `200 OK` - User created successfully
 - `400 Bad Request` - Invalid input data
 - `409 Conflict` - User already exists
 
 #### Login
+
 Authenticates a user and returns a JWT token.
 
 **Endpoint:** `POST /users/login`
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -61,6 +69,7 @@ Authenticates a user and returns a JWT token.
 ```
 
 **Response:**
+
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
@@ -68,64 +77,110 @@ Authenticates a user and returns a JWT token.
 ```
 
 **Status Codes:**
+
 - `200 OK` - Login successful
 - `400 Bad Request` - Invalid credentials
 - `401 Unauthorized` - Authentication failed
 
-### Spotify Integration (Planned)
+### Spotify Integration
 
 #### Search Music
-Search for tracks, artists, or albums using Spotify's database.
 
-**Endpoint:** `GET /spotify/search`
+Search for tracks using Spotify's database.
+
+**Endpoint:** `GET /tracks/search`
 
 **Query Parameters:**
-- `q` (required) - Search query
-- `type` (required) - Search type: `track`, `artist`, `album`, or `all`
-- `limit` (optional) - Number of results (default: 20, max: 50)
-- `offset` (optional) - Pagination offset (default: 0)
+
+- `query` (required) - Search query
+- `pageSize` (optional) - Number of results per page (default: 10)
+- `pageIndex` (optional) - Page number (default: 1)
 
 **Headers:**
+
 ```
 Authorization: Bearer <jwt_token>
 ```
 
 **Response:**
+
 ```json
 {
-  "tracks": [
+  "items": [
     {
+      "albumType": "album",
+      "totalTracks": 12,
+      "albumImagesUrl": ["https://i.scdn.co/image/...", "..."],
+      "albumName": "Album Name",
+      "artistsName": ["Artist Name"],
+      "explicit": false,
       "id": "spotify_track_id",
       "name": "Track Name",
-      "artists": ["Artist Name"],
-      "album": "Album Name",
-      "preview_url": "https://preview.url",
-      "external_url": "https://open.spotify.com/track/id"
+      "isLiked": true
     }
   ],
   "total": 100,
-  "limit": 20,
+  "limit": 10,
   "offset": 0
 }
 ```
 
+#### Track Like/Dislike
+
+Mark a track as liked or disliked by the user.
+
+**Endpoint:** `POST /tracks/activity`
+
+**Headers:**
+
+```
+Authorization: Bearer <jwt_token>
+```
+
+**Request Body:**
+
+```json
+{
+  "spotifyId": "spotify_track_id",
+  "isLiked": true
+}
+```
+
+**Notes:**
+
+- Set `isLiked` to `true` to like a track
+- Set `isLiked` to `false` to dislike a track
+- Set `isLiked` to `null` to remove preference
+
+**Response:**
+
+- `200 OK` - Track activity updated successfully
+- `400 Bad Request` - Invalid request data
+- `401 Unauthorized` - Invalid token
+
+### Spotify Integration (Planned)
+
 #### Get Recommendations
+
 Get personalized music recommendations based on user preferences.
 
 **Endpoint:** `GET /spotify/recommendations`
 
 **Headers:**
+
 ```
 Authorization: Bearer <jwt_token>
 ```
 
 **Query Parameters:**
+
 - `seed_genres` (optional) - Comma-separated list of genres
 - `seed_artists` (optional) - Comma-separated list of artist IDs
 - `seed_tracks` (optional) - Comma-separated list of track IDs
 - `limit` (optional) - Number of recommendations (default: 20, max: 100)
 
 **Response:**
+
 ```json
 {
   "tracks": [
@@ -141,47 +196,20 @@ Authorization: Bearer <jwt_token>
 }
 ```
 
-#### Like Track
-Mark a track as liked by the user.
-
-**Endpoint:** `POST /tracks/:trackId/like`
-
-**Headers:**
-```
-Authorization: Bearer <jwt_token>
-```
-
-**Response:**
-- `200 OK` - Track liked successfully
-- `404 Not Found` - Track not found
-- `401 Unauthorized` - Invalid token
-
-#### Dislike Track
-Mark a track as disliked by the user.
-
-**Endpoint:** `POST /tracks/:trackId/dislike`
-
-**Headers:**
-```
-Authorization: Bearer <jwt_token>
-```
-
-**Response:**
-- `200 OK` - Track disliked successfully
-- `404 Not Found` - Track not found
-- `401 Unauthorized` - Invalid token
-
 #### Get User Preferences
+
 Retrieve user's liked and disliked tracks.
 
 **Endpoint:** `GET /user/preferences`
 
 **Headers:**
+
 ```
 Authorization: Bearer <jwt_token>
 ```
 
 **Response:**
+
 ```json
 {
   "liked_tracks": [
@@ -206,6 +234,7 @@ Authorization: Bearer <jwt_token>
 ## Setup and Installation
 
 ### Prerequisites
+
 - Go 1.19 or higher
 - Docker and Docker Compose
 - PostgreSQL (via Docker)
@@ -214,15 +243,16 @@ Authorization: Bearer <jwt_token>
 ### Environment Configuration
 
 1. **Database Setup**
+
    ```yaml
    # internal/configs/config.yaml
    service:
      port: ":8080"
      secretJWT: "YjllZTQ4ODUtNWRlYS00N2MwLTgwMWUtYzUzYjE2OWFlMGQ2"
-   
+
    database:
      dataSourceName: "postgres://admin:root@localhost:5432/music_catalogue?sslmode=disable"
-   
+
    # Add Spotify API configuration
    spotify:
      clientId: "your_spotify_client_id"
@@ -239,11 +269,13 @@ Authorization: Bearer <jwt_token>
 ### Running the Application
 
 1. **Start PostgreSQL with Docker**
+
    ```bash
    docker-compose up -d
    ```
 
 2. **Install Dependencies**
+
    ```bash
    go mod tidy
    ```
@@ -252,6 +284,7 @@ Authorization: Bearer <jwt_token>
    The application automatically runs migrations on startup.
 
 4. **Start the Server**
+
    ```bash
    go run cmd/main.go
    ```
@@ -262,7 +295,7 @@ Authorization: Bearer <jwt_token>
 
 ```yaml
 # docker-compose.yaml
-version: '3.8'
+version: "3.8"
 services:
   postgres:
     image: postgres:15
@@ -283,6 +316,7 @@ volumes:
 ## Testing
 
 ### Running Tests
+
 ```bash
 # Run all tests
 go test ./...
@@ -295,7 +329,9 @@ go test ./internal/handler/users/...
 ```
 
 ### Mock Generation
+
 Generate mocks for testing:
+
 ```bash
 go generate ./...
 ```
@@ -303,6 +339,7 @@ go generate ./...
 ## Database Schema
 
 ### Users Table
+
 ```sql
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
@@ -318,6 +355,7 @@ CREATE TABLE users (
 ```
 
 ### User Preferences Table (Planned)
+
 ```sql
 CREATE TABLE user_preferences (
     id SERIAL PRIMARY KEY,
@@ -345,6 +383,7 @@ The API uses standard HTTP status codes:
 - `500 Internal Server Error` - Server error
 
 Error responses follow this format:
+
 ```json
 {
   "error": "Error message description",
@@ -364,13 +403,14 @@ Error responses follow this format:
 
 ## License
 
-This project is licensed under the MIT License 
+This project is licensed under the MIT License
 
 ## API Testing with cURL
 
 ### Authentication Examples
 
 **Sign Up:**
+
 ```bash
 curl -X POST http://localhost:8080/users/register \
   -H "Content-Type: application/json" \
@@ -382,6 +422,7 @@ curl -X POST http://localhost:8080/users/register \
 ```
 
 **Login:**
+
 ```bash
 curl -X POST http://localhost:8080/users/login \
   -H "Content-Type: application/json" \
@@ -391,26 +432,60 @@ curl -X POST http://localhost:8080/users/login \
   }'
 ```
 
-### Spotify Integration Examples (Planned)
+### Spotify Integration Examples
 
 **Search for music:**
+
 ```bash
-curl -X GET "http://localhost:8080/spotify/search?q=bohemian%20rhapsody&type=track" \
+curl -X GET "http://localhost:8080/tracks/search?query=bohemian%20rhapsody&pageSize=10&pageIndex=1" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
+**Like a track:**
+
+```bash
+curl -X POST http://localhost:8080/tracks/activity \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "spotifyId": "4uLU6hMCjMI75M1A2tKUQC",
+    "isLiked": true
+  }'
+```
+
+**Dislike a track:**
+
+```bash
+curl -X POST http://localhost:8080/tracks/activity \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "spotifyId": "4uLU6hMCjMI75M1A2tKUQC",
+    "isLiked": false
+  }'
+```
+
+**Remove track preference:**
+
+```bash
+curl -X POST http://localhost:8080/tracks/activity \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "spotifyId": "4uLU6hMCjMI75M1A2tKUQC",
+    "isLiked": null
+  }'
+```
+
+### Spotify Integration Examples (Planned)
+
 **Get recommendations:**
+
 ```bash
 curl -X GET "http://localhost:8080/spotify/recommendations?seed_genres=rock,pop&limit=10" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
-**Like a track:**
-```bash
-curl -X POST http://localhost:8080/tracks/4uLU6hMCjMI75M1A2tKUQC/like \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
-
 ---
 
-*This documentation covers both implemented and planned features. The Spotify integration features are currently in development.*
+_This documentation covers both implemented and planned features. The Spotify integration features are currently in development._
