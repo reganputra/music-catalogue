@@ -16,4 +16,5 @@ type SpotifyTrackObject struct {
 	Explicit         bool     `json:"explicit"`
 	Id               string   `json:"id"`
 	Name             string   `json:"name"`
+	IsLiked          *bool    `json:"isLiked"`
 }
