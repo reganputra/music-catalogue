@@ -4,3 +4,7 @@ service:
 
 database:
   dataSourceName: "postgres://admin:root@localhost:5432/music_catalogue?sslmode=disable"
+
+spotifyConfig:
+  ClientID: "YOUR_SPOTIFY_CLIENT_ID"
+  ClientSecret: "YOUR_SPOTIFY_CLIENT_SECRET"

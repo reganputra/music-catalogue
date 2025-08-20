@@ -20,12 +20,12 @@ A comprehensive music catalogue API that integrates with Spotify's external API 
 - **Spotify Integration**
   - Music search via Spotify API
   - Like/Dislike functionality for tracks
+  - ~~Get music recommendations~~ (❌ **DEPRECATED** by Spotify)
+  - User preference tracking
 
 ### 🚧 Planned Features
 
-- **Spotify Integration**
-  - Get music recommendations
-  - User preference tracking
+**DONE**
 
 ## API Endpoints
 
@@ -158,43 +158,35 @@ Authorization: Bearer <jwt_token>
 - `400 Bad Request` - Invalid request data
 - `401 Unauthorized` - Invalid token
 
-### Spotify Integration (Planned)
+### ⚠️ Deprecated Features
 
-#### Get Recommendations
+#### Get Recommendations (DEPRECATED)
 
-Get personalized music recommendations based on user preferences.
+**Status:** ❌ **DEPRECATED BY SPOTIFY** - The Spotify Web API recommendations endpoint has been deprecated and is no longer functional.
 
-**Endpoint:** `GET /spotify/recommendations`
+**Previous Endpoint:** `GET /tracks/recommendations`
 
-**Headers:**
+**Issue:** Returns `404 Not Found` as Spotify has removed this endpoint from their API.
 
-```
-Authorization: Bearer <jwt_token>
-```
+**Alternative Solutions:**
 
-**Query Parameters:**
+1. **Related Artists Approach:**
 
-- `seed_genres` (optional) - Comma-separated list of genres
-- `seed_artists` (optional) - Comma-separated list of artist IDs
-- `seed_tracks` (optional) - Comma-separated list of track IDs
-- `limit` (optional) - Number of recommendations (default: 20, max: 100)
+   - Get track details using `/v1/tracks/{id}`
+   - Find related artists using `/v1/artists/{id}/related-artists`
+   - Get top tracks from related artists using `/v1/artists/{id}/top-tracks`
 
-**Response:**
+2. **Album/Artist Context:**
 
-```json
-{
-  "tracks": [
-    {
-      "id": "spotify_track_id",
-      "name": "Track Name",
-      "artists": ["Artist Name"],
-      "album": "Album Name",
-      "preview_url": "https://preview.url",
-      "external_url": "https://open.spotify.com/track/id"
-    }
-  ]
-}
-```
+   - Get tracks from the same album using `/v1/albums/{id}/tracks`
+   - Get other albums by the same artist using `/v1/artists/{id}/albums`
+
+3. **Third-party Services:**
+   - Last.fm API for music recommendations
+   - MusicBrainz for music metadata
+   - Custom recommendation algorithms based on user preferences
+
+**Implementation Status:** The endpoint exists in the codebase but will return errors due to Spotify API deprecation.
 
 #### Get User Preferences
 
@@ -477,15 +469,38 @@ curl -X POST http://localhost:8080/tracks/activity \
   }'
 ```
 
-### Spotify Integration Examples (Planned)
+### ⚠️ Deprecated Endpoints
 
-**Get recommendations:**
+**Get recommendations (DEPRECATED):**
 
 ```bash
-curl -X GET "http://localhost:8080/spotify/recommendations?seed_genres=rock,pop&limit=10" \
+# This endpoint no longer works due to Spotify API deprecation
+curl -X GET "http://localhost:8080/tracks/recommendations?trackId=TRACK_ID&limit=10" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Returns: {"error": "track not found or not available in the specified market"}
 ```
+
+**Note:** Spotify has deprecated their recommendations endpoint. Consider implementing alternative recommendation strategies using related artists, album tracks, or third-party services.
 
 ---
 
-_This documentation covers both implemented and planned features. The Spotify integration features are currently in development._
+## Known Issues
+
+### Spotify API Limitations
+
+- **Recommendations Endpoint Deprecated:** Spotify has deprecated the `/v1/recommendations` endpoint, causing 404 errors
+- **Market Restrictions:** Some tracks may not be available in certain geographical markets
+- **Rate Limiting:** Spotify API has rate limits that may affect high-volume usage
+
+### Error Handling Improvements
+
+Recent improvements to error handling provide better debugging information:
+
+- HTTP status code validation before JSON parsing
+- Detailed error logging with request URLs and response details
+- User-friendly error messages for different HTTP status codes
+
+---
+
+_This documentation reflects the current state of the API, including deprecated Spotify features and their alternatives._
