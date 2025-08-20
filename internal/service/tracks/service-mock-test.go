@@ -42,6 +42,21 @@ func (m *MockspotifyOutbound) EXPECT() *MockspotifyOutboundMockRecorder {
 	return m.recorder
 }
 
+// GetRecommendations mocks base method.
+func (m *MockspotifyOutbound) GetRecommendations(ctx context.Context, limit int, trackId string) (*spotify.SpotifySearchResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetRecommendations", ctx, limit, trackId)
+	ret0, _ := ret[0].(*spotify.SpotifySearchResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetRecommendations indicates an expected call of GetRecommendations.
+func (mr *MockspotifyOutboundMockRecorder) GetRecommendations(ctx, limit, trackId any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRecommendations", reflect.TypeOf((*MockspotifyOutbound)(nil).GetRecommendations), ctx, limit, trackId)
+}
+
 // Search mocks base method.
 func (m *MockspotifyOutbound) Search(ctx context.Context, query string, limit, offset int) (*spotify.SpotifySearchResponse, error) {
 	m.ctrl.T.Helper()

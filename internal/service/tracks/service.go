@@ -9,6 +9,7 @@ import (
 //go:generate mockgen -source=service.go -destination=service-mock-test.go -package=tracks
 type spotifyOutbound interface {
 	Search(ctx context.Context, query string, limit, offset int) (*spotify.SpotifySearchResponse, error)
+	GetRecommendations(ctx context.Context, limit int, trackId string) (*spotify.SpotifyRecommendationsResponse, error)
 }
 
 type trackActivityRepository interface {

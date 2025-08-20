@@ -13,6 +13,7 @@ import (
 type Service interface {
 	Search(ctx context.Context, query string, pageSize, pageIndex int, userId uint) (*models.SearchResponse, error)
 	UpsertTrackActivity(ctx context.Context, userId uint, request tracks_activities.TracksActivityRequest) error
+	GetRecommendations(ctx context.Context, userId uint, limit int, trackId string) (*models.RecommendationsResponse, error)
 }
 
 type Handler struct {
@@ -32,4 +33,5 @@ func (h *Handler) SpotifyRoutes() {
 	route.Use(middleware.AuthMiddleware())
 	route.GET("/search", h.Search)
 	route.POST("/track-activities", h.UpsertTrackActivity)
+	route.GET("/recommendations", h.GetRecommendations)
 }
